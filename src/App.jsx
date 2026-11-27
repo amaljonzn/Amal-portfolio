@@ -2,28 +2,27 @@ import { useEffect, useState } from 'react';
 import Hero from './components/Hero';
 import Stage from './components/Stage';
 import Dock from './components/Dock';
+import Loader from './components/Loader';
+import ThemeToggle from './components/ThemeToggle';
 import { Marquee, Experience, Projects, Education, Skills, Contact, Footer } from './components/Sections';
 import { useSiteEffects } from './hooks/useSiteEffects';
+import { useFeatures } from './hooks/useFeatures';
+import { Sound } from './features/sound';
 
 export default function App() {
   const [loaded, setLoaded] = useState(false);
   useSiteEffects();
+  useFeatures();
 
-  // loading screen: hide shortly after the page has finished loading
-  useEffect(() => {
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let t;
-    const hide = () => { t = setTimeout(() => setLoaded(true), reduce ? 0 : 1200); };
-    if (document.readyState === 'complete') hide();
-    else addEventListener('load', hide);
-    return () => { removeEventListener('load', hide); clearTimeout(t); };
-  }, []);
+  // the hero entrance animations start when <html> gets the "ready" class
+  useEffect(() => { document.documentElement.classList.toggle('ready', loaded); }, [loaded]);
 
   return (
     <>
-      <div className={'load' + (loaded ? ' done' : '')} aria-hidden="true"><div><b>AJ</b><i></i></div></div>
+      <Loader loaded={loaded} onDone={() => { Sound.whoosh(); setLoaded(true); }} />
+      <ThemeToggle />
       <Hero />
-      <Stage />
+      <Stage ready={loaded} />
       <Marquee />
       <Experience />
       <Projects />

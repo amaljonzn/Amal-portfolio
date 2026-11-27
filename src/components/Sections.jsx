@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { DATA, EMAIL, EXPERIENCE, EDUCATION, CERTS, SKILL_GROUPS } from '../data';
 import { useProjects } from '../hooks/useProjects';
 import { observeAll } from '../reveal';
+import { initDeviceFrames } from '../features/devices';
 import { ShotService, ShotComplaint } from './Shots';
 
 const API = import.meta.env.VITE_API_URL ?? '';
@@ -21,7 +22,7 @@ export function Experience() {
     <section className="sec" id="exp"><div className="wrap">
       <h2 className="t rv">Experience</h2>
       <p className="sub rv">Hands-on support work that taught me how real users and systems behave.</p>
-      <div className="tl rv">
+      <div className="tl rv"><span className="tlp" />
         {EXPERIENCE.map((e, i) => (
           <div className="it rv" style={{ '--d': `${i * 0.12}s` }} key={e.title}>
             <h3>{e.title}</h3>
@@ -36,7 +37,7 @@ export function Experience() {
 
 export function Projects() {
   const list = useProjects();
-  useEffect(() => { observeAll(); }, [list]);
+  useEffect(() => { observeAll(); initDeviceFrames(); }, [list]);
   return (
     <section className="sec alt" id="work"><div className="wrap">
       <h2 className="t rv">Projects</h2>
@@ -46,7 +47,7 @@ export function Projects() {
           const Shot = SHOTS[p.shot];
           return (
             <div className="rv" style={i % 2 ? { '--d': '.12s' } : undefined} key={p.title}>
-              <article className="card tilt">
+              <article className="card tilt" data-live={p.live} data-device={p.shot === 'complaint' ? 'phone' : 'laptop'}>
                 {Shot ? <Shot /> : <div className="shot">{p.title}</div>}
                 <h3>{p.title}</h3>
                 <p>{p.desc}</p>
@@ -67,7 +68,7 @@ export function Education() {
     <section className="sec" id="edu"><div className="wrap">
       <h2 className="t rv">Education &amp; certifications</h2>
       <p className="sub rv">Formal degree, full stack training, and certificates across development, cloud and business tools.</p>
-      <div className="tl rv">
+      <div className="tl rv"><span className="tlp" />
         {EDUCATION.map((e, i) => (
           <div className="it rv" style={{ '--d': `${i * 0.12}s` }} key={e.title}>
             <h3>{e.title}</h3>
@@ -165,5 +166,5 @@ export function Contact() {
 }
 
 export function Footer() {
-  return <footer>© {new Date().getFullYear()} Amal Johnson · Built with three.js</footer>;
+  return <footer>© {new Date().getFullYear()} Amal Johnson</footer>;
 }
